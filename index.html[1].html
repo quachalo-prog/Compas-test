@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>COMPAS — Co-pilote RSE CSRD</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+  :root {
+    --ink:    #0D1B2A;
+    --forest: #1A5C3A;
+    --gold:   #C9A84C;
+    --ivory:  #F7F4EE;
+    --mist:   #E8E4DB;
+    --red:    #C0392B;
+    --text:   #2C3E50;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--ivory);
+    color: var(--text);
+    max-width: 430px;
+    margin: 0 auto;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: var(--ink);
+    padding: 52px 24px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    border: 1px solid rgba(201,168,76,.18);
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    top: -20px; right: -20px;
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    border: 1px solid rgba(201,168,76,.28);
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(201,168,76,.12);
+    border: 1px solid rgba(201,168,76,.35);
+    color: var(--gold);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    padding: 5px 10px;
+    border-radius: 3px;
+    margin-bottom: 24px;
+  }
+
+  .badge-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--gold);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%,100% { opacity: 1; }
+    50% { opacity: .3; }
+  }
+
+  .compass-wrap {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .compass-icon {
+    flex-shrink: 0;
+    width: 52px; height: 52px;
+    position: relative;
+  }
+
+  .compass-icon svg {
+    width: 100%; height: 100%;
+    animation: compassSpin 12s linear infinite;
+    transform-origin: center;
+  }
+
+  @keyframes compassSpin {
+    0%   { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 38px;
+    font-weight: 800;
+    line-height: .95;
+    letter-spacing: -.02em;
+    color: var(--ivory);
+  }
+
+  .hero h1 em {
+    font-style: normal;
+    color: var(--gold);
+  }
+
+  .hero-sub {
+    font-size: 14px;
+    line-height: 1.55;
+    color: rgba(247,244,238,.62);
+    margin-bottom: 28px;
+  }
+
+  .hero-stat-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .stat-card {
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+
+  .stat-card .num {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .stat-card .label {
+    font-size: 11px;
+    color: rgba(247,244,238,.5);
+    margin-top: 4px;
+    line-height: 1.3;
+  }
+
+  /* ── NAV PILLS ── */
+  .nav-pills {
+    display: flex;
+    gap: 8px;
+    padding: 16px 20px;
+    background: var(--ink);
+    border-bottom: 1px solid var(--mist);
+    overflow-x: auto;
+    scrollbar-width: none;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav-pills::-webkit-scrollbar { display: none; }
+
+  .pill {
+    flex-shrink: 0;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,.15);
+    color: rgba(247,244,238,.6);
+    cursor: pointer;
+    transition: all .2s;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+  .pill.active, .pill:hover {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--ink);
+  }
+
+  /* ── SECTIONS ── */
+  section { padding: 32px 20px; border-bottom: 1px solid var(--mist); }
+  section:last-child { border-bottom: none; }
+
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--ink);
+    margin-bottom: 16px;
+  }
+
+  .body-text {
+    font-size: 14px;
+    line-height: 1.65;
+    color: #4a5568;
+    margin-bottom: 16px;
+  }
+
+  /* ── PROBLEM ── */
+  .pain-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  .pain-card {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    background: white;
+    border-radius: 10px;
+    padding: 14px 16px;
+    border-left: 3px solid transparent;
+    box-shadow: 0 1px 4px rgba(0,0,0,.06);
+  }
+
+  .pain-card.danger { border-color: var(--red); }
+  .pain-card.warn   { border-color: var(--gold); }
+  .pain-card.good   { border-color: var(--forest); }
+
+  .pain-icon { font-size: 20px; flex-shrink: 0; }
+
+  .pain-card h4 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 2px;
+  }
+
+  .pain-card p {
+    font-size: 12px;
+    line-height: 1.5;
+    color: #718096;
+  }
+
+  /* ── HOW IT WORKS ── */
+  .steps { display: flex; flex-direction: column; gap: 0; margin-top: 8px; }
+
+  .step {
+    display: flex;
+    gap: 16px;
+    position: relative;
+    padding-bottom: 24px;
+  }
+
+  .step:last-child { padding-bottom: 0; }
+
+  .step-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .step-num {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--forest);
+    color: white;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .step-line {
+    width: 1px;
+    flex: 1;
+    background: var(--mist);
+    margin-top: 6px;
+  }
+
+  .step:last-child .step-line { display: none; }
+
+  .step-body { padding-top: 4px; }
+
+  .step-body h4 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+
+  .step-body p {
+    font-size: 13px;
+    line-height: 1.5;
+    color: #718096;
+  }
+
+  /* ── DEMO QUESTIONNAIRE ── */
+  .demo-box {
+    background: white;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 2px 16px rgba(0,0,0,.08);
+    margin-top: 8px;
+  }
+
+  .demo-header {
+    background: var(--ink);
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .demo-header span {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: rgba(247,244,238,.7);
+  }
+
+  .progress-bar-wrap {
+    height: 3px;
+    background: rgba(255,255,255,.1);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--gold);
+    border-radius: 2px;
+    transition: width .5s ease;
+  }
+
+  .demo-body { padding: 20px 18px; }
+
+  .demo-q {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.4;
+    margin-bottom: 16px;
+  }
+
+  .demo-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .demo-opt {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--mist);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all .2s;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--ivory);
+  }
+
+  .demo-opt:hover { border-color: var(--forest); background: #f0faf4; }
+  .demo-opt.selected { border-color: var(--forest); background: #e8f5ef; color: var(--forest); font-weight: 600; }
+
+  .demo-opt-radio {
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    border: 2px solid var(--mist);
+    flex-shrink: 0;
+    transition: all .2s;
+  }
+
+  .demo-opt.selected .demo-opt-radio {
+    border-color: var(--forest);
+    background: var(--forest);
+    box-shadow: inset 0 0 0 3px white;
+  }
+
+  .demo-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 18px;
+    border-top: 1px solid var(--mist);
+  }
+
+  .btn-ghost {
+    font-size: 13px;
+    color: #a0aec0;
+    cursor: pointer;
+    padding: 8px 0;
+    background: none;
+    border: none;
+  }
+
+  .btn-primary {
+    background: var(--forest);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .2s;
+  }
+
+  .btn-primary:hover { background: #14472e; }
+  .btn-primary:disabled { background: var(--mist); color: #a0aec0; cursor: not-allowed; }
+
+  /* ── SCORE RESULT ── */
+  .score-result {
+    display: none;
+    padding: 20px 18px;
+  }
+
+  .score-result.visible { display: block; }
+
+  .score-ring-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .score-ring {
+    position: relative;
+    width: 120px; height: 120px;
+  }
+
+  .score-ring svg { transform: rotate(-90deg); }
+
+  .score-ring-text {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    text-align: center;
+  }
+
+  .score-ring-text .score-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1;
+  }
+
+  .score-ring-text .score-label {
+    font-size: 10px;
+    color: #a0aec0;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .score-caption {
+    font-size: 13px;
+    color: var(--text);
+    text-align: center;
+    margin-top: 8px;
+  }
+
+  .score-gaps {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .gap-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+  }
+
+  .gap-label { flex: 1; color: var(--text); }
+
+  .gap-bar-wrap {
+    width: 90px;
+    height: 6px;
+    background: var(--mist);
+    border-radius: 3px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .gap-bar { height: 100%; border-radius: 3px; }
+
+  .gap-bar.low  { background: var(--red); }
+  .gap-bar.mid  { background: var(--gold); }
+  .gap-bar.high { background: var(--forest); }
+
+  .gap-score {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: #718096;
+    width: 28px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  /* ── PRICING ── */
+  .pricing-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .pricing-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    border: 1px solid var(--mist);
+    position: relative;
+    box-shadow: 0 1px 4px rgba(0,0,0,.05);
+  }
+
+  .pricing-card.featured {
+    border-color: var(--forest);
+    background: #f0faf4;
+  }
+
+  .pricing-badge {
+    position: absolute;
+    top: -10px; right: 16px;
+    background: var(--forest);
+    color: white;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: .08em;
+  }
+
+  .pricing-plan {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: #a0aec0;
+    letter-spacing: .1em;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+
+  .pricing-amount {
+    font-family: 'Syne', sans-serif;
+    font-size: 30px;
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1;
+  }
+
+  .pricing-amount span {
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    color: #a0aec0;
+    margin-left: 4px;
+  }
+
+  .pricing-vs {
+    font-size: 12px;
+    color: var(--red);
+    margin: 6px 0 12px;
+    text-decoration: line-through;
+  }
+
+  .pricing-features {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .pricing-features li {
+    font-size: 13px;
+    color: #4a5568;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .pricing-features li::before {
+    content: '✓';
+    color: var(--forest);
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  /* ── NEXUS SCORES ── */
+  .nexus-scores {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  .nexus-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .nexus-crit {
+    font-size: 13px;
+    color: var(--text);
+    width: 96px;
+    flex-shrink: 0;
+  }
+
+  .nexus-bar-wrap {
+    flex: 1;
+    height: 8px;
+    background: var(--mist);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .nexus-bar {
+    height: 100%;
+    border-radius: 4px;
+    background: var(--forest);
+    transition: width 1s ease;
+  }
+
+  .nexus-bar.gold { background: var(--gold); }
+
+  .nexus-score-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--ink);
+    font-weight: 500;
+    width: 46px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  /* ── CTA ── */
+  .cta-section {
+    background: var(--ink);
+    padding: 36px 24px;
+    text-align: center;
+  }
+
+  .cta-section h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--ivory);
+    line-height: 1.15;
+    margin-bottom: 12px;
+  }
+
+  .cta-section h2 em {
+    font-style: normal;
+    color: var(--gold);
+  }
+
+  .cta-section p {
+    font-size: 14px;
+    color: rgba(247,244,238,.55);
+    margin-bottom: 24px;
+    line-height: 1.55;
+  }
+
+  .btn-cta {
+    display: block;
+    width: 100%;
+    background: var(--gold);
+    color: var(--ink);
+    border: none;
+    border-radius: 10px;
+    padding: 16px 24px;
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-bottom: 12px;
+    transition: all .2s;
+  }
+
+  .btn-cta:hover { background: #d4b35a; }
+
+  .cta-note {
+    font-size: 11px;
+    color: rgba(247,244,238,.3);
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--ink);
+    border-top: 1px solid rgba(255,255,255,.06);
+    padding: 20px 24px;
+    text-align: center;
+  }
+
+  footer p {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: rgba(247,244,238,.3);
+    line-height: 1.6;
+  }
+
+  /* ── SWOT ── */
+  .swot-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  .swot-cell {
+    background: white;
+    border-radius: 10px;
+    padding: 14px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.05);
+  }
+
+  .swot-cell h4 {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    margin-bottom: 8px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .swot-cell.f h4 { color: var(--forest); }
+  .swot-cell.w h4 { color: var(--red); }
+  .swot-cell.o h4 { color: #2980b9; }
+  .swot-cell.t h4 { color: var(--gold); }
+
+  .swot-cell ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .swot-cell ul li {
+    font-size: 11px;
+    line-height: 1.4;
+    color: #4a5568;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .compass-icon svg, .badge-dot { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="badge"><span class="badge-dot"></span> CSRD · PME · France</div>
+  <div class="compass-wrap">
+    <div class="compass-icon">
+      <svg viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="26" cy="26" r="24" stroke="rgba(201,168,76,.4)" stroke-width="1"/>
+        <circle cx="26" cy="26" r="18" stroke="rgba(201,168,76,.2)" stroke-width="0.5"/>
+        <!-- Needle N -->
+        <polygon points="26,4 29,26 26,22 23,26" fill="#C9A84C"/>
+        <!-- Needle S -->
+        <polygon points="26,48 29,26 26,30 23,26" fill="rgba(247,244,238,0.3)"/>
+        <!-- Center -->
+        <circle cx="26" cy="26" r="3" fill="#C9A84C"/>
+        <!-- Ticks -->
+        <line x1="26" y1="2" x2="26" y2="6" stroke="rgba(201,168,76,.5)" stroke-width="1.5"/>
+        <line x1="50" y1="26" x2="46" y2="26" stroke="rgba(247,244,238,.2)" stroke-width="1"/>
+        <line x1="2" y1="26" x2="6" y2="26" stroke="rgba(247,244,238,.2)" stroke-width="1"/>
+        <line x1="26" y1="50" x2="26" y2="46" stroke="rgba(247,244,238,.2)" stroke-width="1"/>
+      </svg>
+    </div>
+    <h1>COM<em>PAS</em></h1>
+  </div>
+  <p class="hero-sub">Le co-pilote RSE qui transforme votre obligation CSRD en avantage — sans cabinet, sans fortune.</p>
+  <div class="hero-stat-row">
+    <div class="stat-card">
+      <div class="num">10×</div>
+      <div class="label">moins cher qu'un cabinet RSE</div>
+    </div>
+    <div class="stat-card">
+      <div class="num">50k+</div>
+      <div class="label">PME françaises concernées</div>
+    </div>
+    <div class="stat-card">
+      <div class="num">2 900€</div>
+      <div class="label">par an tout inclus</div>
+    </div>
+    <div class="stat-card">
+      <div class="num">2026</div>
+      <div class="label">obligation PME cotées</div>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav class="nav-pills">
+  <a class="pill active" href="#probleme">Problème</a>
+  <a class="pill" href="#solution">Solution</a>
+  <a class="pill" href="#demo">Démo</a>
+  <a class="pill" href="#pricing">Tarifs</a>
+  <a class="pill" href="#scoring">Scoring</a>
+</nav>
+
+<!-- PROBLÈME -->
+<section id="probleme">
+  <div class="section-label">Le problème</div>
+  <h2 class="section-title">La CSRD arrive.<br>Vous n'êtes pas prêts.</h2>
+  <div class="pain-cards">
+    <div class="pain-card danger">
+      <div class="pain-icon">⚖️</div>
+      <div>
+        <h4>Obligation légale, pas un choix</h4>
+        <p>La directive CSRD impose un rapport de durabilité détaillé. PME cotées : dès 2026. Sanction en cas de non-conformité.</p>
+      </div>
+    </div>
+    <div class="pain-card warn">
+      <div class="pain-icon">💸</div>
+      <div>
+        <h4>30 000 à 80 000 € de cabinet</h4>
+        <p>Le prix moyen d'une mission RSE en France. Inaccessible pour une PME. Budget moyen alloué : quasi zéro.</p>
+      </div>
+    </div>
+    <div class="pain-card warn">
+      <div class="pain-icon">🗂️</div>
+      <div>
+        <h4>12 normes ESRS à maîtriser</h4>
+        <p>Environnement, social, gouvernance — chacune avec ses indicateurs, ses seuils et sa documentation exigée.</p>
+      </div>
+    </div>
+    <div class="pain-card good">
+      <div class="pain-icon">🧭</div>
+      <div>
+        <h4>COMPAS change la donne</h4>
+        <p>Un guide étape par étape, un rapport généré automatiquement, une validation experte optionnelle.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUTION -->
+<section id="solution">
+  <div class="section-label">Comment ça marche</div>
+  <h2 class="section-title">Votre rapport CSRD en 4 étapes</h2>
+  <div class="steps">
+    <div class="step">
+      <div class="step-left">
+        <div class="step-num">1</div>
+        <div class="step-line"></div>
+      </div>
+      <div class="step-body">
+        <h4>Diagnostic de maturité RSE</h4>
+        <p>Répondez à notre questionnaire intelligent adapté à votre secteur et taille d'entreprise. 20 minutes, pas d'expertise requise.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-left">
+        <div class="step-num">2</div>
+        <div class="step-line"></div>
+      </div>
+      <div class="step-body">
+        <h4>Cartographie des lacunes</h4>
+        <p>COMPAS identifie vos points critiques selon les 12 normes ESRS et les classe par priorité réglementaire.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-left">
+        <div class="step-num">3</div>
+        <div class="step-line"></div>
+      </div>
+      <div class="step-body">
+        <h4>Génération du rapport</h4>
+        <p>L'IA produit les sections de votre rapport CSRD à partir de vos données réelles. Structuré selon les exigences ESRS.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-left">
+        <div class="step-num">4</div>
+        <div class="step-line"></div>
+      </div>
+      <div class="step-body">
+        <h4>Validation & publication</h4>
+        <p>Option : validation par un expert RSE humain (+1 500 €). Rapport prêt à soumettre à votre commissaire aux comptes.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DÉMO QUESTIONNAIRE -->
+<section id="demo">
+  <div class="section-label">Démo interactive</div>
+  <h2 class="section-title">Testez votre score CSRD</h2>
+  <p class="body-text">5 questions pour estimer votre niveau de conformité actuel.</p>
+
+  <div class="demo-box" id="demoBox">
+    <div class="demo-header">
+      <span id="stepLabel">Question 1 / 5</span>
+      <span id="esrsLabel">ESRS E1 — Climat</span>
+    </div>
+    <div style="padding: 0 18px; background: var(--ink);">
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="progressFill" style="width:20%"></div>
+      </div>
+    </div>
+
+    <div class="demo-body" id="demoBody">
+      <div class="demo-q" id="demoQ"></div>
+      <div class="demo-options" id="demoOpts"></div>
+    </div>
+
+    <div class="demo-nav">
+      <button class="btn-ghost" id="btnBack" onclick="prevQ()" style="visibility:hidden">← Retour</button>
+      <button class="btn-primary" id="btnNext" onclick="nextQ()" disabled>Suivant →</button>
+    </div>
+
+    <!-- RESULT -->
+    <div class="score-result" id="scoreResult">
+      <div class="score-ring-wrap">
+        <div class="score-ring">
+          <svg width="120" height="120" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="50" fill="none" stroke="#E8E4DB" stroke-width="10"/>
+            <circle cx="60" cy="60" r="50" fill="none" stroke="#1A5C3A" stroke-width="10"
+              stroke-dasharray="314"
+              stroke-dashoffset="314"
+              stroke-linecap="round"
+              id="scoreDash"
+              style="transition: stroke-dashoffset 1.2s ease"/>
+          </svg>
+          <div class="score-ring-text">
+            <div class="score-num" id="scoreNum">—</div>
+            <div class="score-label">/100</div>
+          </div>
+        </div>
+        <div class="score-caption" id="scoreCaption"></div>
+      </div>
+      <div class="score-gaps" id="scoreGaps"></div>
+      <div style="padding: 16px 0 4px; text-align:center;">
+        <button class="btn-primary" onclick="restartDemo()" style="background:var(--gold);color:var(--ink);">Refaire le test</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SWOT -->
+<section id="swot">
+  <div class="section-label">Analyse stratégique</div>
+  <h2 class="section-title">Forces & risques</h2>
+  <div class="swot-grid">
+    <div class="swot-cell f">
+      <h4>💪 Forces</h4>
+      <ul>
+        <li>Timing réglementaire parfait</li>
+        <li>10× moins cher</li>
+        <li>Récurrent annuel</li>
+      </ul>
+    </div>
+    <div class="swot-cell w">
+      <h4>😟 Faiblesses</h4>
+      <ul>
+        <li>Responsabilité légale du contenu généré</li>
+        <li>Validation experte requise</li>
+        <li>PME lentes à adopter</li>
+      </ul>
+    </div>
+    <div class="swot-cell o">
+      <h4>🚀 Opport.</h4>
+      <ul>
+        <li>Vagues CSRD forcées</li>
+        <li>Extension bilan carbone</li>
+        <li>Partenariats CCI / EC</li>
+      </ul>
+    </div>
+    <div class="swot-cell t">
+      <h4>⚠️ Menaces</h4>
+      <ul>
+        <li>Cabinets qui se digitalisent</li>
+        <li>Outil public gratuit</li>
+        <li>Évolution des normes ESRS</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="section-label">Tarifs</div>
+  <h2 class="section-title">Simple, prévisible, annuel</h2>
+  <div class="pricing-cards">
+    <div class="pricing-card featured">
+      <div class="pricing-badge">Le plus choisi</div>
+      <div class="pricing-plan">PME Essentiel — 250 à 499 salariés</div>
+      <div class="pricing-amount">2 900 €<span>/an</span></div>
+      <div class="pricing-vs">vs. 30 000 à 80 000 € de cabinet</div>
+      <ul class="pricing-features">
+        <li>Questionnaire ESRS complet (12 normes)</li>
+        <li>Score de maturité RSE avec lacunes priorisées</li>
+        <li>Génération automatique du rapport CSRD</li>
+        <li>Mise à jour réglementaire incluse</li>
+        <li>Support par chat</li>
+      </ul>
+    </div>
+    <div class="pricing-card">
+      <div class="pricing-plan">PME Avancé — 500+ salariés</div>
+      <div class="pricing-amount">5 900 €<span>/an</span></div>
+      <div class="pricing-vs">vs. 30 000 à 80 000 € de cabinet</div>
+      <ul class="pricing-features">
+        <li>Tout Essentiel inclus</li>
+        <li>Rapport multi-entités</li>
+        <li>Benchmarking sectoriel</li>
+        <li>Export auditeur + tableaux annexes</li>
+      </ul>
+    </div>
+    <div class="pricing-card">
+      <div class="pricing-plan">Module Validation Expert</div>
+      <div class="pricing-amount">+1 500 €<span>/mission</span></div>
+      <ul class="pricing-features">
+        <li>Relecture par un expert RSE humain</li>
+        <li>Responsabilité juridique partagée</li>
+        <li>Lettre d'attestation fournie</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- SCORING NEXUS -->
+<section id="scoring">
+  <div class="section-label">Scoring NEXUS</div>
+  <h2 class="section-title">Meilleur profil<br>risque / opportunité</h2>
+  <div class="nexus-scores" id="nexusScores">
+    <div class="nexus-row">
+      <div class="nexus-crit">Faisabilité</div>
+      <div class="nexus-bar-wrap"><div class="nexus-bar" style="width:78%"></div></div>
+      <div class="nexus-score-val">78/100</div>
+    </div>
+    <div class="nexus-row">
+      <div class="nexus-crit">Rentabilité</div>
+      <div class="nexus-bar-wrap"><div class="nexus-bar" style="width:81%"></div></div>
+      <div class="nexus-score-val">81/100</div>
+    </div>
+    <div class="nexus-row">
+      <div class="nexus-crit">Originalité</div>
+      <div class="nexus-bar-wrap"><div class="nexus-bar" style="width:72%"></div></div>
+      <div class="nexus-score-val">72/100</div>
+    </div>
+    <div class="nexus-row">
+      <div class="nexus-crit">RGPD</div>
+      <div class="nexus-bar-wrap"><div class="nexus-bar" style="width:75%"></div></div>
+      <div class="nexus-score-val">75/100</div>
+    </div>
+    <div class="nexus-row">
+      <div class="nexus-crit">Timing marché</div>
+      <div class="nexus-bar-wrap"><div class="nexus-bar gold" style="width:92%"></div></div>
+      <div class="nexus-score-val" style="color:var(--gold);font-weight:700">92/100</div>
+    </div>
+    <div style="height:1px;background:var(--mist);margin:6px 0"></div>
+    <div class="nexus-row">
+      <div class="nexus-crit" style="font-weight:700;color:var(--ink)">GLOBAL</div>
+      <div class="nexus-bar-wrap"><div class="nexus-bar gold" style="width:80%"></div></div>
+      <div class="nexus-score-val" style="color:var(--ink);font-weight:700;font-size:14px">80/100</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-section">
+  <h2>Commencez votre<br>diagnostic <em>gratuit</em></h2>
+  <p>20 minutes pour savoir où vous en êtes. Aucune carte de crédit, aucun engagement.</p>
+  <button class="btn-cta" onclick="document.getElementById('demo').scrollIntoView({behavior:'smooth'})">→ Tester maintenant</button>
+  <button class="btn-cta" style="background:transparent;border:1px solid rgba(201,168,76,.4);color:var(--gold);" onclick="alert('Démo planifiée — contactez contact@compas-rsed.fr')">Planifier une démo</button>
+  <div class="cta-note">Offre de lancement · Tarif garanti 24 mois</div>
+</div>
+
+<footer>
+  <p>COMPAS — Co-pilote RSE/CSRD · B2B SaaS France<br>Contenu généré par IA à titre indicatif — validation experte requise avant publication officielle.<br>© 2026 COMPAS · Données entreprises · Conformité RGPD</p>
+</footer>
+
+<script>
+const questions = [
+  {
+    q: "Avez-vous réalisé un bilan carbone (scope 1 & 2) au cours des 2 dernières années ?",
+    tag: "ESRS E1 — Climat",
+    opts: ["Oui, complet et vérifié", "Oui, mais partiel", "Non, en cours", "Non, pas encore commencé"],
+    scores: [100, 60, 30, 0]
+  },
+  {
+    q: "Disposez-vous d'une politique de diversité & inclusion formalisée (égalité H/F, handicap) ?",
+    tag: "ESRS S1 — Effectifs",
+    opts: ["Oui, publiée et suivie avec indicateurs", "Oui, mais sans indicateurs de suivi", "En projet pour 2026", "Non"],
+    scores: [100, 55, 25, 0]
+  },
+  {
+    q: "Comment gérez-vous vos données RSE fournisseurs (chaîne de valeur) ?",
+    tag: "ESRS G1 — Gouvernance",
+    opts: ["Collecte structurée + audit annuel", "Questionnaire ponctuel envoyé", "Pas de process formalisé", "Aucune démarche en place"],
+    scores: [100, 50, 20, 0]
+  },
+  {
+    q: "Avez-vous identifié vos risques de transition climatique (réglementaires, marché, physiques) ?",
+    tag: "ESRS E1 — Double matérialité",
+    opts: ["Analyse complète réalisée", "Analyse partielle (un seul axe)", "Réflexion en cours", "Non, pas encore"],
+    scores: [100, 60, 25, 0]
+  },
+  {
+    q: "Disposez-vous d'un code de conduite ou charte éthique opposable à vos partenaires commerciaux ?",
+    tag: "ESRS G1 — Conduite des affaires",
+    opts: ["Oui, signé par tous les partenaires", "Oui, diffusé mais non signé", "En rédaction", "Non"],
+    scores: [100, 65, 30, 0]
+  }
+];
+
+const gapLabels = [
+  { label: "Bilan carbone", key: 0 },
+  { label: "Politique sociale", key: 1 },
+  { label: "Chaîne fournisseurs", key: 2 },
+  { label: "Risques climatiques", key: 3 },
+  { label: "Gouvernance éthique", key: 4 }
+];
+
+let current = 0;
+let answers = Array(questions.length).fill(null);
+
+function renderQ() {
+  const q = questions[current];
+  document.getElementById('stepLabel').textContent = `Question ${current+1} / ${questions.length}`;
+  document.getElementById('esrsLabel').textContent = q.tag;
+  document.getElementById('progressFill').style.width = ((current+1)/questions.length*100)+'%';
+  document.getElementById('demoQ').textContent = q.q;
+
+  const opts = document.getElementById('demoOpts');
+  opts.innerHTML = '';
+  q.opts.forEach((o, i) => {
+    const el = document.createElement('div');
+    el.className = 'demo-opt' + (answers[current] === i ? ' selected' : '');
+    el.innerHTML = `<div class="demo-opt-radio"></div>${o}`;
+    el.onclick = () => selectOpt(i);
+    opts.appendChild(el);
+  });
+
+  document.getElementById('btnBack').style.visibility = current === 0 ? 'hidden' : 'visible';
+  document.getElementById('btnNext').disabled = answers[current] === null;
+  document.getElementById('btnNext').textContent = current === questions.length-1 ? 'Voir mon score →' : 'Suivant →';
+}
+
+function selectOpt(i) {
+  answers[current] = i;
+  document.querySelectorAll('.demo-opt').forEach((el, j) => {
+    el.classList.toggle('selected', j === i);
+  });
+  document.getElementById('btnNext').disabled = false;
+}
+
+function nextQ() {
+  if (answers[current] === null) return;
+  if (current < questions.length - 1) {
+    current++;
+    renderQ();
+  } else {
+    showResult();
+  }
+}
+
+function prevQ() {
+  if (current > 0) { current--; renderQ(); }
+}
+
+function showResult() {
+  document.getElementById('demoBody').style.display = 'none';
+  document.getElementById('demoBox').querySelector('.demo-nav').style.display = 'none';
+  
+  const gapScores = answers.map((a, i) => questions[i].scores[a]);
+  const avg = Math.round(gapScores.reduce((s,v)=>s+v,0) / gapScores.length);
+
+  const scoreResult = document.getElementById('scoreResult');
+  scoreResult.classList.add('visible');
+
+  document.getElementById('scoreNum').textContent = avg;
+
+  const captions = avg >= 75 ? "Bonne base — consolidez les points faibles."
+    : avg >= 50 ? "Progression engagée — des lacunes critiques à combler."
+    : "Conformité à risque — action urgente recommandée.";
+  document.getElementById('scoreCaption').textContent = captions;
+
+  // Animate donut
+  const circ = 314;
+  const offset = circ - (circ * avg / 100);
+  setTimeout(() => {
+    document.getElementById('scoreDash').style.strokeDashoffset = offset;
+    if (avg < 50) document.getElementById('scoreDash').style.stroke = '#C0392B';
+    else if (avg < 70) document.getElementById('scoreDash').style.stroke = '#C9A84C';
+  }, 100);
+
+  // Gap bars
+  const gapsEl = document.getElementById('scoreGaps');
+  gapsEl.innerHTML = '';
+  gapLabels.forEach((g, i) => {
+    const s = gapScores[i];
+    const cls = s < 40 ? 'low' : s < 70 ? 'mid' : 'high';
+    gapsEl.innerHTML += `
+      <div class="gap-item">
+        <div class="gap-label">${g.label}</div>
+        <div class="gap-bar-wrap"><div class="gap-bar ${cls}" style="width:${s}%"></div></div>
+        <div class="gap-score">${s}%</div>
+      </div>`;
+  });
+}
+
+function restartDemo() {
+  current = 0;
+  answers = Array(questions.length).fill(null);
+  document.getElementById('demoBody').style.display = 'block';
+  document.getElementById('demoBox').querySelector('.demo-nav').style.display = 'flex';
+  document.getElementById('scoreResult').classList.remove('visible');
+  document.getElementById('scoreDash').style.strokeDashoffset = 314;
+  renderQ();
+}
+
+// Smooth pill highlight on scroll
+const sections = document.querySelectorAll('section[id]');
+const pills = document.querySelectorAll('.pill');
+window.addEventListener('scroll', () => {
+  let active = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 100) active = s.id;
+  });
+  pills.forEach(p => {
+    p.classList.toggle('active', p.getAttribute('href') === '#'+active);
+  });
+});
+
+renderQ();
+</script>
+</body>
+</html>
